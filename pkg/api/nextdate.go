@@ -239,5 +239,9 @@ func NextDateHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "text/plain")
-	w.Write([]byte(nextDate))
+	_, err = w.Write([]byte(nextDate))
+	if err != nil {
+		http.Error(w, "внутренняя ошибка сервера: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
 }

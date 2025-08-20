@@ -15,12 +15,12 @@ type Task struct {
 }
 
 // AddTask добавляет новую задачу в БД.
-func AddTask(task *Task) (int64, error) {
+func (s *Scheduler) AddTask(task *Task) (int64, error) {
 	var id int64
 
 	query := `INSERT INTO scheduler (date, title, comment, repeat) VALUES (?, ?, ?, ?)`
 
-	res, err := DB.Exec(query, task.Date, task.Title, task.Comment, task.Repeat)
+	res, err := s.db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat)
 	if err == nil {
 		id, err = res.LastInsertId()
 	}
@@ -29,7 +29,7 @@ func AddTask(task *Task) (int64, error) {
 }
 
 // Tasks извлекает список задач из БД.
-func Tasks(limit int, search string) ([]*Task, error) {
+func (s *Scheduler) Tasks(limit int, search string) ([]*Task, error) {
 	var query string
 	var args []interface{}
 
@@ -53,7 +53,7 @@ func Tasks(limit int, search string) ([]*Task, error) {
 		args = []interface{}{searchPattern, searchPattern, limit}
 	}
 
-	rows, err := DB.Query(query, args...)
+	rows, err := s.db.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -86,7 +86,7 @@ func Tasks(limit int, search string) ([]*Task, error) {
 }
 
 // GetTask извлекает задачу из БД по ее идентификатору.
-func GetTask(id string) (*Task, error) {
+func (s *Scheduler) GetTask(id string) (*Task, error) {
 	taskID, err := strconv.ParseInt(id, 10, 64)
 	if err != nil {
 		return nil, fmt.Errorf("неверный формат ID задачи")
@@ -94,7 +94,7 @@ func GetTask(id string) (*Task, error) {
 
 	query := `SELECT id, date, title, comment, repeat FROM scheduler WHERE id = ?`
 
-	row := DB.QueryRow(query, taskID)
+	row := s.db.QueryRow(query, taskID)
 
 	var dbID int64
 	task := &Task{}
@@ -109,7 +109,7 @@ func GetTask(id string) (*Task, error) {
 }
 
 // UpdateTask обновляет существующую задачу в БД.
-func UpdateTask(task *Task) error {
+func (s *Scheduler) UpdateTask(task *Task) error {
 	taskID, err := strconv.ParseInt(task.ID, 10, 64)
 	if err != nil {
 		return fmt.Errorf("неверный формат ID задачи")
@@ -117,7 +117,7 @@ func UpdateTask(task *Task) error {
 
 	query := `UPDATE scheduler SET date = ?, title = ?, comment = ?, repeat = ? WHERE id = ?`
 
-	res, err := DB.Exec(query, task.Date, task.Title, task.Comment, task.Repeat, taskID)
+	res, err := s.db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat, taskID)
 	if err != nil {
 		return err
 	}
@@ -134,7 +134,7 @@ func UpdateTask(task *Task) error {
 }
 
 // DeleteTask удаляет задачу из БД по идентификатору.
-func DeleteTask(id string) error {
+func (s *Scheduler) DeleteTask(id string) error {
 	taskID, err := strconv.ParseInt(id, 10, 64)
 	if err != nil {
 		return fmt.Errorf("неверный формат ID задачи")
@@ -142,7 +142,7 @@ func DeleteTask(id string) error {
 
 	query := `DELETE FROM scheduler WHERE id = ?`
 
-	res, err := DB.Exec(query, taskID)
+	res, err := s.db.Exec(query, taskID)
 	if err != nil {
 		return err
 	}
@@ -159,7 +159,7 @@ func DeleteTask(id string) error {
 }
 
 // UpdateDate обновляет дату задачи.
-func UpdateDate(next string, id string) error {
+func (s *Scheduler) UpdateDate(next string, id string) error {
 	taskID, err := strconv.ParseInt(id, 10, 64)
 	if err != nil {
 		return fmt.Errorf("неверный формат ID задачи")
@@ -167,7 +167,7 @@ func UpdateDate(next string, id string) error {
 
 	query := `UPDATE scheduler SET date = ? WHERE id = ?`
 
-	res, err := DB.Exec(query, next, taskID)
+	res, err := s.db.Exec(query, next, taskID)
 	if err != nil {
 		return err
 	}

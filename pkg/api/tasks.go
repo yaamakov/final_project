@@ -6,12 +6,14 @@ import (
 	"github.com/yapracticum/final_project/pkg/db"
 )
 
+const searchLimit = 50
+
 type TasksResp struct {
 	Tasks []*db.Task `json:"tasks"`
 }
 
 // tasksHandler обработчик для реализации поиска задач.
-func tasksHandler(w http.ResponseWriter, r *http.Request) {
+func tasksHandler(w http.ResponseWriter, r *http.Request, scheduler *db.Scheduler) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
 		return
@@ -19,13 +21,13 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 
 	search := r.URL.Query().Get("search")
 
-	tasks, err := db.Tasks(50, search)
+	tasks, err := scheduler.Tasks(searchLimit, search)
 	if err != nil {
-		writeJSON(w, Response{Error: err.Error()})
+		writeJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	writeJSON(w, TasksResp{
 		Tasks: tasks,
-	})
+	}, http.StatusOK)
 }

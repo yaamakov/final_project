@@ -7,7 +7,10 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-var DB *sql.DB
+// Scheduler структура для работы с базой данных
+type Scheduler struct {
+	db *sql.DB
+}
 
 const schema = `
 CREATE TABLE scheduler (
@@ -21,8 +24,8 @@ CREATE TABLE scheduler (
 CREATE INDEX idx_scheduler_date ON scheduler(date);
 `
 
-// Init инициализирует соединение с базой данных и при необходимости создает схему.
-func Init(dbFile string) error {
+// NewScheduler создает новый экземпляр Scheduler с подключением к базе данных
+func NewScheduler(dbFile string) (*Scheduler, error) {
 	_, err := os.Stat(dbFile)
 
 	var install bool
@@ -32,25 +35,25 @@ func Init(dbFile string) error {
 
 	db, err := sql.Open("sqlite", dbFile)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
-	DB = db
+	scheduler := &Scheduler{db: db}
 
 	if install {
 		_, err = db.Exec(schema)
 		if err != nil {
-			return err
+			return nil, err
 		}
 	}
 
-	return nil
+	return scheduler, nil
 }
 
 // Close закрывает соединение с базой данных.
-func Close() error {
-	if DB != nil {
-		return DB.Close()
+func (s *Scheduler) Close() error {
+	if s.db != nil {
+		return s.db.Close()
 	}
 	return nil
 }

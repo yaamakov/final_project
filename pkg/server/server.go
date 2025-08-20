@@ -20,10 +20,11 @@ func Run() error {
 		dbFile = envDBFile
 	}
 
-	if err := db.Init(dbFile); err != nil {
+	scheduler, err := db.NewScheduler(dbFile)
+	if err != nil {
 		return fmt.Errorf("не удалось инициализировать базу данных: %w", err)
 	}
-	defer db.Close()
+	defer scheduler.Close()
 
 	port := DefaultPort
 
@@ -37,7 +38,7 @@ func Run() error {
 	fileServer := http.FileServer(http.Dir(webDir))
 	http.Handle("/", fileServer)
 
-	api.Init()
+	api.Init(scheduler)
 
 	addr := fmt.Sprintf(":%d", port)
 	fmt.Printf("Starting server at http://localhost%s\n", addr)
