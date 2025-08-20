@@ -1,0 +1,11 @@
+.git
+.gitignore
+.vscode/
+*.db
+README.md
+*.md
+Dockerfile
+.dockerignore
+tests/
+*_test.go
+*.tmp
